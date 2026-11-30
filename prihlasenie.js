@@ -8,25 +8,34 @@ function zobrazSpravu(text, jeChyba) {
   vysledokEl.replaceChildren(p);
 }
 
-function zobrazStavPrihlasenia() {
-  const ulozeny = sessionStorage.getItem("prihlasenyPouzivatel");
-  if (!ulozeny) return;
+async function zobrazStavPrihlasenia() {
+  try {
+    const odpoved = await fetch("/api/me");
+    if (!odpoved.ok) return;
 
-  const pouzivatel = JSON.parse(ulozeny);
+    const data = await odpoved.json();
+    if (!data.prihlaseny) return;
 
-  const info = document.createElement("p");
-  info.className = "message";
-  info.textContent = `Prihlásený používateľ: ${pouzivatel.meno} (${pouzivatel.email})`;
+    const pouzivatel = data.pouzivatel;
+    sessionStorage.setItem("prihlasenyPouzivatel", JSON.stringify(pouzivatel));
 
-  const odhlasitBtn = document.createElement("button");
-  odhlasitBtn.type = "button";
-  odhlasitBtn.textContent = "Odhlásiť sa";
-  odhlasitBtn.addEventListener("click", () => {
-    sessionStorage.removeItem("prihlasenyPouzivatel");
-    zobrazSpravu("Boli ste odhlásený.", false);
-  });
+    const info = document.createElement("p");
+    info.className = "message";
+    info.textContent = `Prihlásený používateľ: ${pouzivatel.meno} (${pouzivatel.email})`;
 
-  vysledokEl.replaceChildren(info, odhlasitBtn);
+    const odhlasitBtn = document.createElement("button");
+    odhlasitBtn.type = "button";
+    odhlasitBtn.textContent = "Odhlásiť sa";
+    odhlasitBtn.addEventListener("click", async () => {
+      await fetch("/api/odhlasenie", { method: "POST" });
+      sessionStorage.removeItem("prihlasenyPouzivatel");
+      location.reload();
+    });
+
+    vysledokEl.replaceChildren(info, odhlasitBtn);
+  } catch (error) {
+    console.error("Stav prihlásenia sa nepodarilo zistiť:", error);
+  }
 }
 
 prihlasenieForm.addEventListener("submit", async event => {
@@ -53,7 +62,7 @@ prihlasenieForm.addEventListener("submit", async event => {
 
     sessionStorage.setItem("prihlasenyPouzivatel", JSON.stringify(data.pouzivatel));
     prihlasenieForm.reset();
-    zobrazStavPrihlasenia();
+    location.reload();
   } catch (error) {
     zobrazSpravu("Server nie je dostupný.", true);
   }

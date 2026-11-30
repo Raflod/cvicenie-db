@@ -32,7 +32,6 @@ async function nacitajKnihy() {
 
     const knihy = await odpoved.json();
 
-    // Pri rychlom pisani do vyhladavania vykreslime iba najnovsiu odpoved
     if (cisloPoziadavky !== poslednaPoziadavka) return;
     chyba.textContent = "";
     zoznamKnih.replaceChildren();
@@ -74,8 +73,8 @@ async function nacitajKnihy() {
       const tlacidloRok = vytvorTlacidlo("Zmeniť rok", `Zmeniť rok vydania knihy ${kniha.nazov}`);
       tlacidloRok.addEventListener("click", () => zmenitUdajeKnihy(kniha, "rok"));
 
-      const tlacidloCena = vytvorTlacidlo("Zmeniť cenu", `Zmeniť cenu knihy ${kniha.nazov}`);
-      tlacidloCena.addEventListener("click", () => zmenitCenu(kniha.id, kniha.nazov, kniha.cena));
+      const tlacidloCena = vytvorTlacidlo("Zmeniť cenu o sumu", `Zmeniť cenu knihy ${kniha.nazov} o sumu z poľa Cena`);
+      tlacidloCena.addEventListener("click", () => zmenitCenu(kniha.id));
 
       const tlacidloVymazat = document.createElement("button");
       tlacidloVymazat.type = "button";
@@ -84,7 +83,26 @@ async function nacitajKnihy() {
       tlacidloVymazat.setAttribute("aria-label", `Vymazať knihu ${kniha.nazov}`);
       tlacidloVymazat.addEventListener("click", () => vymazKnihu(kniha.id, kniha.nazov));
 
-      tlacidla.append(tlacidloNazov, tlacidloAutor, tlacidloRok, tlacidloCena, tlacidloVymazat);
+      const pozicatBtn = document.createElement("button");
+      pozicatBtn.type = "button";
+      pozicatBtn.className = "edit-button";
+      pozicatBtn.textContent = "Požičať";
+      pozicatBtn.setAttribute("aria-label", `Požičať knihu ${kniha.nazov}`);
+      pozicatBtn.onclick = () => {
+        fetch("/api/vypozicky", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kniha_id: kniha.id })
+        })
+          .then(async res => {
+            const msg = await res.text();
+            alert(msg);
+            if (res.ok) nacitajKnihy();
+          })
+          .catch(() => alert("Server nie je dostupný."));
+      };
+
+      tlacidla.append(pozicatBtn, tlacidloNazov, tlacidloAutor, tlacidloRok, tlacidloCena, tlacidloVymazat);
       akcia.append(tlacidla);
       riadok.append(akcia);
       zoznamKnih.append(riadok);
@@ -178,21 +196,19 @@ async function zmenitUdajeKnihy(kniha, pole) {
   }
 }
 
-async function zmenitCenu(id, nazov, aktualnaCena) {
-  const vstup = prompt(`Zadaj novú cenu pre knihu "${nazov}"`, aktualnaCena);
+async function zmenitCenu(id) {
+  const cenaInput = document.getElementById("cena");
+  const cenaText = cenaInput.value.trim().replace(",", ".");
 
-  if (vstup === null) {
-    return;
-  }
-
-  const cenaText = vstup.trim().replace(",", ".");
   if (cenaText === "") {
+    alert("Do poľa Cena (€) zadajte sumu, o ktorú sa má cena zmeniť (napr. 2 alebo -2).");
+    cenaInput.focus();
     return;
   }
 
-  const novaCena = Number(cenaText);
-  if (!Number.isFinite(novaCena) || novaCena < 0) {
-    alert("Cena musí byť kladné číslo.");
+  const zmena = Number(cenaText);
+  if (!Number.isFinite(zmena)) {
+    alert("Suma musí byť číslo.");
     return;
   }
 
@@ -201,13 +217,14 @@ async function zmenitCenu(id, nazov, aktualnaCena) {
     const odpoved = await fetch(`/api/knihy/${encodeURIComponent(id)}/cena`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ cena: novaCena })
+      body: JSON.stringify({ cena: zmena })
     });
 
     if (!odpoved.ok) {
       throw new Error(await textChyby(odpoved));
     }
 
+    cenaInput.value = "";
     await nacitajKnihy();
   } catch (error) {
     chyba.textContent = `Cenu sa nepodarilo zmeniť: ${error.message}`;
@@ -256,7 +273,6 @@ formular.addEventListener("submit", async udalost => {
   }
 });
 
-// Reakcia na zmenu filtra alebo zoradenia
 document.getElementById("hladatInput").addEventListener("input", nacitajKnihy);
 document.getElementById("zoraditSelect").addEventListener("change", nacitajKnihy);
 document.getElementById("smerSelect").addEventListener("change", nacitajKnihy);
@@ -268,21 +284,25 @@ document.getElementById("resetFilterBtn").addEventListener("click", () => {
   nacitajKnihy();
 });
 
-// Bonus: meno prihlaseneho pouzivatela zo sessionStorage
 function zobrazPrihlaseneho() {
   const info = document.getElementById("prihlasenyInfo");
-  const ulozeny = sessionStorage.getItem("prihlasenyPouzivatel");
 
-  if (ulozeny) {
-    const pouzivatel = JSON.parse(ulozeny);
-    info.textContent = `Prihlásený používateľ: ${pouzivatel.meno} (${pouzivatel.email})`;
-  } else {
-    info.textContent = "Nie ste prihlásený. ";
-    const odkaz = document.createElement("a");
-    odkaz.href = "prihlasenie.html";
-    odkaz.textContent = "Prihlásiť sa";
-    info.append(odkaz);
-  }
+  fetch("/api/me")
+    .then(res => res.ok ? res.json() : null)
+    .then(data => {
+      if (data && data.prihlaseny) {
+        info.textContent = `Prihlásený používateľ: ${data.pouzivatel.meno} (${data.pouzivatel.email})`;
+      } else {
+        info.textContent = "Nie ste prihlásený. ";
+        const odkaz = document.createElement("a");
+        odkaz.href = "prihlasenie.html";
+        odkaz.textContent = "Prihlásiť sa";
+        info.append(odkaz);
+      }
+    })
+    .catch(() => {
+      info.textContent = "";
+    });
 }
 
 zobrazPrihlaseneho();
