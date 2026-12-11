@@ -1,18 +1,35 @@
+require("dotenv").config();
+
 const express = require("express");
 const mysql = require("mysql2");
 const bcrypt = require("bcryptjs");
+const cors = require("cors");
+const cookieParser = require("cookie-parser");
 const app = express();
 
+const PORT = process.env.PORT || 3000;
+const NODE_ENV = process.env.NODE_ENV || "development";
+const jeProdukcia = NODE_ENV === "production";
+
+let corsOrigin = process.env.CORS_ORIGIN || "http://localhost:3000";
+if (corsOrigin.endsWith("/")) {
+  corsOrigin = corsOrigin.slice(0, -1);
+}
+
+app.use(cors({
+  origin: corsOrigin,
+  credentials: true
+}));
 app.use(express.json());
-const cookieParser = require("cookie-parser");
 app.use(cookieParser());
 app.use(express.static(__dirname));
 
 const db = mysql.createConnection({
-  host: "localhost",
-  user: "root",
-  password: "",
-  database: "kniznica_db",
+  host: process.env.DB_HOST || "localhost",
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASSWORD || "",
+  database: process.env.DB_NAME || "kniznica_db",
   dateStrings: true
 });
 
@@ -294,8 +311,31 @@ app.get("/api/vystupy/:typ", (req, res) => {
   }
 
   db.query(sql, parametre, (error, riadky) => {
-    if (error) return res.status(500).send("Chyba SQL: " + error.message);
+    if (error) {
+      console.log("Chyba SQL:", error.message);
+      if (jeProdukcia) return res.status(500).send("Chyba servera");
+      return res.status(500).send("Chyba SQL: " + error.message);
+    }
     res.json(riadky);
+  });
+});
+
+app.get("/health", (req, res) => {
+  db.query("SELECT 1", error => {
+    if (error) {
+      return res.status(503).json({
+        stav: "chyba",
+        server: "ok",
+        databaza: "nedostupna",
+        prostredie: NODE_ENV
+      });
+    }
+    res.json({
+      stav: "ok",
+      server: "ok",
+      databaza: "ok",
+      prostredie: NODE_ENV
+    });
   });
 });
 
@@ -303,4 +343,10 @@ app.use((req, res) => {
   res.status(404).sendFile("404.html", { root: __dirname });
 });
 
-app.listen(3000, () => console.log("http://localhost:3000"));
+app.use((err, req, res, next) => {
+  console.log("Chyba servera:", err.message);
+  if (jeProdukcia) return res.status(500).send("Chyba servera");
+  res.status(500).send("Chyba servera: " + err.message);
+});
+
+app.listen(PORT, () => console.log(`Server bezi na porte ${PORT} (${NODE_ENV})`));

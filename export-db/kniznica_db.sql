@@ -2,10 +2,10 @@
 -- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
--- Host: 127.0.0.1
--- Generation Time: Nov 30, 2026 at 10:33 AM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
+-- Хост: 127.0.0.1
+-- Час створення: Гру 11 2026 р., 01:58
+-- Версія сервера: 10.4.32-MariaDB
+-- Версія PHP: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,13 +18,13 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `kniznica_db`
+-- База даних: `kniznica_db`
 --
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `knihy`
+-- Структура таблиці `knihy`
 --
 
 CREATE TABLE `knihy` (
@@ -38,12 +38,12 @@ CREATE TABLE `knihy` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `knihy`
+-- Дамп даних таблиці `knihy`
 --
 
 INSERT INTO `knihy` (`id`, `nazov`, `autor`, `rok`, `cena`, `pocet_kusov`, `kategoria`) VALUES
-(1, 'Dula', 'Elina', 2028, 89.99, 3, 'Beletria'),
-(2, 'Kolobok', 'SSSR', 1999, 1.00, 2, 'Beletria'),
+(1, 'Dula', 'Elina', 2028, 89.99, 4, 'Beletria'),
+(2, 'Kolobok', 'SSSR', 1999, 1.00, 3, 'Beletria'),
 (3, 'Lokomotiv', 'poliakova', 2019, 0.01, 4, 'Beletria'),
 (4, 'Paladij', 'Lakusta', 1029, 190.23, 3, 'Beletria'),
 (16, 'Hobit', 'J. R. R. Tolkien', 1937, 12.50, 4, 'Fantasy'),
@@ -54,7 +54,7 @@ INSERT INTO `knihy` (`id`, `nazov`, `autor`, `rok`, `cena`, `pocet_kusov`, `kate
 -- --------------------------------------------------------
 
 --
--- Table structure for table `pouzivatelia`
+-- Структура таблиці `pouzivatelia`
 --
 
 CREATE TABLE `pouzivatelia` (
@@ -66,7 +66,7 @@ CREATE TABLE `pouzivatelia` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `pouzivatelia`
+-- Дамп даних таблиці `pouzivatelia`
 --
 
 INSERT INTO `pouzivatelia` (`id`, `meno`, `email`, `heslo_hash`, `vytvoreny`) VALUES
@@ -78,7 +78,7 @@ INSERT INTO `pouzivatelia` (`id`, `meno`, `email`, `heslo_hash`, `vytvoreny`) VA
 -- --------------------------------------------------------
 
 --
--- Table structure for table `vypozicky`
+-- Структура таблиці `vypozicky`
 --
 
 CREATE TABLE `vypozicky` (
@@ -91,58 +91,63 @@ CREATE TABLE `vypozicky` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `vypozicky`
+-- Дамп даних таблиці `vypozicky`
 --
 
 INSERT INTO `vypozicky` (`id`, `pouzivatel_id`, `kniha_id`, `datum_vypozicky`, `vratena`, `poznamka`) VALUES
-(1, 1, 1, '2026-11-10', 0, 'Predlzena vypozicka'),
-(2, 1, 2, '2026-11-15', 1, NULL),
-(3, 1, 3, '2026-11-22', 1, 'Poskodeny obal'),
-(4, 1, 2, '2026-11-30', 0, NULL);
+(8, 1, 3, '2026-11-30', 1, NULL),
+(9, 1, 3, '2026-11-30', 1, NULL),
+(10, 1, 3, '2026-11-30', 1, NULL),
+(11, 1, 3, '2026-11-30', 1, NULL),
+(12, 1, 2, '2026-12-11', 1, NULL),
+(13, 1, 2, '2026-12-11', 1, NULL),
+(14, 1, 1, '2026-12-11', 1, NULL),
+(15, 1, 2, '2026-12-11', 1, NULL),
+(16, 1, 3, '2026-12-11', 1, NULL);
 
 --
--- Indexes for dumped tables
+-- Індекси збережених таблиць
 --
 
 --
--- Indexes for table `knihy`
+-- Індекси таблиці `knihy`
 --
 ALTER TABLE `knihy`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `pouzivatelia`
+-- Індекси таблиці `pouzivatelia`
 --
 ALTER TABLE `pouzivatelia`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `vypozicky`
+-- Індекси таблиці `vypozicky`
 --
 ALTER TABLE `vypozicky`
   ADD PRIMARY KEY (`id`);
 
 --
--- AUTO_INCREMENT for dumped tables
+-- AUTO_INCREMENT для збережених таблиць
 --
 
 --
--- AUTO_INCREMENT for table `knihy`
+-- AUTO_INCREMENT для таблиці `knihy`
 --
 ALTER TABLE `knihy`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
 --
--- AUTO_INCREMENT for table `pouzivatelia`
+-- AUTO_INCREMENT для таблиці `pouzivatelia`
 --
 ALTER TABLE `pouzivatelia`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT for table `vypozicky`
+-- AUTO_INCREMENT для таблиці `vypozicky`
 --
 ALTER TABLE `vypozicky`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
